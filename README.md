@@ -1,5 +1,7 @@
 # PaisaFlow
 
+**First, open `PaisaFlow-Executive-Presentation.html` in a browser to understand the project properly.**
+
 A lightweight REST service for creating wallet accounts, depositing paise, transferring funds, and checking balances. All amounts are integer paise (`Long`); no floating point arithmetic is used.
 
 ## Architecture
