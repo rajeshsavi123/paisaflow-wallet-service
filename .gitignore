@@ -1,0 +1,9 @@
+*.idea
+*.md
+*.log
+*.class
+*.classpath
+*.project
+/.idea
+/Prompt-req
+/target

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c31">
+  <title>PaisaFlow | Management review</title>
+  <style>
+    :root {
+      --ink: #142238;
+      --muted: #5c6c80;
+      --navy: #101c31;
+      --navy-2: #1b2d49;
+      --blue: #2d6c9f;
+      --teal: #39b9a1;
+      --mint: #d9f3ec;
+      --amber: #efb65c;
+      --red: #c95b56;
+      --paper: #f5f7fa;
+      --white: #fff;
+      --line: #dce4ec;
+      --shadow: 0 24px 70px rgba(12, 29, 51, .16);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #e8edf2; color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+    body { display: grid; place-items: center; min-height: 100vh; padding: 18px 18px 76px; }
+    .stage { width: min(100%, 1360px); }
+    .deck { position: relative; overflow: hidden; aspect-ratio: 16 / 9; width: 100%; background: var(--paper); border-radius: 20px; box-shadow: var(--shadow); }
+    .slide { display: none; position: absolute; inset: 0; padding: clamp(30px, 5vw, 76px) clamp(34px, 6vw, 92px) clamp(58px, 7vw, 88px); overflow: auto; background: var(--paper); }
+    .slide.active { display: flex; flex-direction: column; animation: appear .22s ease-out; }
+    @keyframes appear { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .slide.dark { color: #f4f8fc; background: var(--navy); }
+    .slide.dark::before { content: ""; position: absolute; width: 70%; aspect-ratio: 1; border: 1px solid rgba(135, 183, 211, .12); border-radius: 50%; right: -22%; top: -48%; box-shadow: 0 0 0 50px rgba(135,183,211,.035), 0 0 0 100px rgba(135,183,211,.025); pointer-events: none; }
+    .cover { justify-content: center; padding-right: 45%; }
+    .cover-art { position: absolute; right: 0; top: 0; height: 100%; width: 47%; display: grid; place-items: center; background: linear-gradient(145deg, #193653, #0b1728); border-left: 1px solid rgba(255,255,255,.12); }
+    .cover-art svg { width: 92%; max-height: 88%; }
+    .eyebrow { margin: 0 0 13px; color: var(--teal); font-size: clamp(11px, 1vw, 14px); text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 690px; margin-bottom: 18px; color: #fff; font-size: clamp(38px, 5.4vw, 76px); line-height: 1.03; letter-spacing: -.045em; font-weight: 700; }
+    h2 { max-width: 1000px; margin-bottom: 10px; color: var(--navy); font-size: clamp(28px, 3.2vw, 46px); line-height: 1.1; letter-spacing: -.035em; }
+    .dark h2 { color: #fff; }
+    .subtitle { max-width: 920px; margin: 0 0 clamp(24px, 3.4vw, 46px); color: var(--muted); font-size: clamp(15px, 1.45vw, 20px); line-height: 1.45; }
+    .dark .subtitle { color: #aab9c9; }
+    .cover .subtitle { max-width: 570px; margin-bottom: 28px; color: #becbd9; font-size: clamp(18px, 2vw, 25px); }
+    .cover-meta { color: #aab9c9; font-size: 14px; letter-spacing: .04em; }
+    .slide-no { position: absolute; left: clamp(34px, 6vw, 92px); bottom: 24px; color: #8190a2; font-size: 11px; letter-spacing: .11em; text-transform: uppercase; }
+    .dark .slide-no { color: #8394a8; }
+    .footer-note { position: absolute; right: clamp(34px, 6vw, 92px); bottom: 24px; color: #8290a0; font-size: 11px; }
+    .dark .footer-note { color: #8394a8; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 42px); align-items: stretch; }
+    .cols.wide-left { grid-template-columns: 1.2fr .8fr; }
+    .cols.wide-right { grid-template-columns: .82fr 1.18fr; }
+    .panel { padding: clamp(18px, 2.3vw, 30px); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .dark .panel { background: #162640; border-color: #2d415d; }
+    .panel h3 { margin-bottom: 14px; color: var(--navy); font-size: clamp(16px, 1.55vw, 22px); line-height: 1.2; }
+    .dark .panel h3 { color: #fff; }
+    .panel p, .panel li { color: var(--muted); font-size: clamp(14px, 1.22vw, 17px); line-height: 1.5; }
+    .dark .panel p, .dark .panel li { color: #bac8d7; }
+    .panel p:last-child { margin-bottom: 0; }
+    .list { margin: 0; padding-left: 19px; }
+    .list li + li { margin-top: 8px; }
+    .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 24px; }
+    .metric { padding: 18px 20px; border-top: 3px solid var(--teal); background: #fff; border-radius: 0 0 12px 12px; }
+    .metric strong { display: block; color: var(--navy); font-size: clamp(22px, 2.4vw, 34px); letter-spacing: -.04em; }
+    .metric span { display: block; margin-top: 5px; color: var(--muted); font-size: clamp(12px, 1vw, 14px); line-height: 1.35; }
+    .dark .metric { background: #162640; }
+    .dark .metric strong { color: #fff; }
+    .flow { display: flex; align-items: stretch; gap: 12px; margin: 10px 0 22px; }
+    .flow-step { flex: 1; min-width: 0; padding: 18px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .flow-step .num { display: block; margin-bottom: 10px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+    .flow-step b { display: block; margin-bottom: 7px; color: var(--navy); font-size: clamp(14px, 1.25vw, 18px); }
+    .flow-step p { margin: 0; color: var(--muted); font-size: clamp(12px, 1.04vw, 15px); line-height: 1.4; }
+    .connector { align-self: center; color: var(--teal); font-size: 22px; font-weight: 700; }
+    .architecture { display: grid; grid-template-columns: 1fr 58px 1fr 58px 1fr; gap: 10px; align-items: center; margin: 6px 0 25px; }
+    .arch-box { min-height: 150px; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .arch-box h3 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+    .arch-box p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.48; }
+    .arch-box .label { display: block; margin-bottom: 13px; color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .arch-arrow { color: var(--teal); text-align: center; font-size: 30px; }
+    .api-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: clamp(13px, 1.15vw, 16px); }
+    .api-table th { padding: 13px 16px; text-align: left; background: var(--navy-2); color: #fff; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+    .api-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: top; }
+    .api-table tr:last-child td { border-bottom: 0; }
+    code { color: #1e567e; font-family: Consolas, monospace; font-size: .94em; }
+    .badge { display: inline-block; padding: 5px 9px; border-radius: 99px; background: var(--mint); color: #176a5c; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .badge.warn { background: #fff0d6; color: #8a5b17; }
+    .badge.gap { background: #f9e2e1; color: #8e3935; }
+    .callout { display: flex; gap: 15px; align-items: flex-start; padding: 17px 20px; border-left: 4px solid var(--teal); background: #eaf7f3; border-radius: 0 12px 12px 0; color: #244c4b; font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; }
+    .callout strong { color: #164c46; }
+    .dark .callout { background: #183b46; color: #c6e6e2; }
+    .dark .callout strong { color: #fff; }
+    .split-bar { display: grid; grid-template-columns: 1fr 1fr; height: 38px; overflow: hidden; margin: 17px 0 10px; border-radius: 8px; }
+    .split-bar div { display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+    .split-bar .debit { background: #c9685f; }
+    .split-bar .credit { background: #2b9f8a; }
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .matrix-item { padding: 15px 17px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    .matrix-item b { display: block; margin-bottom: 6px; color: var(--navy); font-size: 15px; }
+    .matrix-item p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .roadmap article { padding: 22px; border-top: 4px solid var(--teal); background: #fff; border-radius: 0 0 15px 15px; }
+    .roadmap article:nth-child(2) { border-color: var(--blue); }
+    .roadmap article:nth-child(3) { border-color: var(--amber); }
+    .roadmap .phase { margin-bottom: 11px; color: var(--blue); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+    .roadmap h3 { margin-bottom: 10px; color: var(--navy); font-size: 19px; }
+    .roadmap p { margin-bottom: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .decision { max-width: 930px; color: #eff6fb; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.34; }
+    .decision strong { color: var(--teal); }
+    .controls { position: fixed; z-index: 5; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: rgba(16,28,49,.95); border: 1px solid rgba(255,255,255,.12); border-radius: 13px; box-shadow: 0 8px 25px rgba(0,0,0,.18); color: #e8f1f8; }
+    .controls button { width: 36px; height: 34px; border: 0; border-radius: 8px; color: #fff; background: #263b58; cursor: pointer; font-size: 17px; }
+    .controls button:hover, .controls button:focus-visible { background: #376083; outline: 2px solid var(--teal); }
+    .controls button:disabled { opacity: .4; cursor: default; }
+    #counter { min-width: 52px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .progress { position: fixed; z-index: 6; left: 0; bottom: 0; height: 3px; background: var(--teal); transition: width .2s ease; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 760px) {
+      body { display: block; padding: 0 0 65px; }
+      .stage { width: 100%; }
+      .deck { min-height: calc(100vh - 65px); aspect-ratio: auto; border-radius: 0; }
+      .slide { position: absolute; padding: 32px 23px 70px; }
+      .cover { padding-right: 23px; padding-bottom: 52%; }
+      .cover-art { top: auto; bottom: 0; height: 43%; width: 100%; border-left: 0; border-top: 1px solid rgba(255,255,255,.12); }
+      .cover-art svg { width: 68%; height: 95%; }
+      .cols, .cols.wide-left, .cols.wide-right, .roadmap { grid-template-columns: 1fr; }
+      .metric-row { gap: 8px; }
+      .metric { padding: 13px 12px; }
+      .flow { flex-direction: column; }
+      .connector { transform: rotate(90deg); align-self: center; }
+      .architecture { grid-template-columns: 1fr; }
+      .arch-arrow { transform: rotate(90deg); }
+      .api-table th, .api-table td { padding: 10px 8px; }
+      .api-table { font-size: 12px; }
+      .matrix { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { display: block; background: #fff; padding: 0; }
+      .stage, .deck { width: 13.333in; max-width: none; height: 7.5in; aspect-ratio: auto; overflow: visible; border-radius: 0; box-shadow: none; }
+      .slide, .slide.active { display: flex !important; position: relative; inset: auto; width: 13.333in; height: 7.5in; overflow: hidden; page-break-after: always; break-after: page; padding: .58in .8in .62in; animation: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .controls, .progress { display: none !important; }
+      h2 { font-size: 31pt; }
+      .subtitle { font-size: 15pt; margin-bottom: 25pt; }
+      .panel p, .panel li { font-size: 13pt; }
+      .slide-no { left: .8in; bottom: .2in; }
+      .footer-note { right: .8in; bottom: .2in; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="PaisaFlow management presentation">
+    <div class="deck" id="deck">
+      <section class="slide dark cover active" aria-label="PaisaFlow management review">
+        <p class="eyebrow">Management review · 1 December 2026</p>
+        <h1>A wallet service built around correct balances</h1>
+        <p class="subtitle">PaisaFlow provides account creation, deposits, transfers and balance lookup through a lightweight REST API.</p>
+        <p class="cover-meta">Project overview · delivery status · operating considerations</p>
+        <div class="cover-art" aria-hidden="true">
+          <svg viewBox="0 0 540 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="274" cy="310" r="218" stroke="#5D8299" stroke-opacity=".32"/>
+            <circle cx="274" cy="310" r="166" stroke="#5D8299" stroke-opacity=".22"/>
+            <path d="M104 187H239C276 187 294 205 294 242V376C294 411 276 430 239 430H104" stroke="#41B9A0" stroke-width="4" stroke-linecap="round"/>
+            <path d="M437 187H309C279 187 259 205 259 242V376C259 411 279 430 309 430H437" stroke="#58A2D1" stroke-width="4" stroke-linecap="round"/>
+            <rect x="171" y="215" width="205" height="187" rx="24" fill="#152C46" stroke="#DCEAF2" stroke-opacity=".75" stroke-width="2"/>
+            <path d="M201 257H345" stroke="#7D9AB1" stroke-width="2"/>
+            <text x="201" y="300" fill="#D9E7EF" font-family="Arial" font-size="16" letter-spacing="3">AVAILABLE BALANCE</text>
+            <text x="201" y="352" fill="#FFFFFF" font-family="Arial" font-size="39" font-weight="700">₹ 100.00</text>
+            <circle cx="115" cy="187" r="11" fill="#41B9A0"/><circle cx="437" cy="187" r="11" fill="#58A2D1"/>
+            <circle cx="104" cy="430" r="11" fill="#41B9A0"/><circle cx="437" cy="430" r="11" fill="#58A2D1"/>
+            <rect x="52" y="108" width="113" height="42" rx="21" fill="#1E3A54" stroke="#3F6B85"/><text x="75" y="135" fill="#C9DEE9" font-family="Arial" font-size="14">DEPOSIT</text>
+            <rect x="360" y="474" width="130" height="42" rx="21" fill="#1E3A54" stroke="#3F6B85"/><text x="380" y="501" fill="#C9DEE9" font-family="Arial" font-size="14">TRANSFER</text>
+            <path d="M130 148L174 203M385 464L365 409" stroke="#8FAFC2" stroke-opacity=".6" stroke-dasharray="5 8"/>
+            <circle cx="274" cy="310" r="7" fill="#41B9A0"/>
+          </svg>
+        </div>
+        <span class="slide-no">PaisaFlow · management review</span>
+      </section>
+
+      <section class="slide" aria-label="Executive summary">
+        <p class="eyebrow">01 · Executive summary</p>
+        <h2>The core wallet flow is implemented and tested</h2>
+        <p class="subtitle">PaisaFlow covers the required account and money movement journeys. Its main control is a database-conditional debit inside a transaction.</p>
+        <div class="metric-row">
+          <div class="metric"><strong>4</strong><span>REST capabilities in the required scope</span></div>
+          <div class="metric"><strong>₹100</strong><span>Example transfer test starts with 10,000 paise</span></div>
+          <div class="metric"><strong>3 / 3</strong><span>Integration tests pass in the repository report</span></div>
+        </div>
+        <div class="cols wide-left">
+          <div class="panel"><h3>What management should take away</h3><p>The team has a locally runnable MVP for wallet account operations, with SQLite persistence and transaction history for deposits and transfers.</p></div>
+          <div class="panel"><h3>Current delivery status</h3><p><span class="badge">MVP implemented</span> <span class="badge warn">Production controls pending</span></p><p>Current test coverage supports core flows. It does not yet establish operational readiness for real customer funds.</p></div>
+        </div>
+        <span class="slide-no">02 / 12</span><span class="footer-note">Source: repository code and test report</span>
+      </section>
+
+      <section class="slide" aria-label="Product objective">
+        <p class="eyebrow">02 · Product objective</p>
+        <h2>One API supports the essential wallet lifecycle</h2>
+        <p class="subtitle">The service gives clients a small, clear set of operations to create accounts and move funds while preserving integer-paise balances.</p>
+        <div class="flow">
+          <div class="flow-step"><span class="num">01</span><b>Create an account</b><p>Register a holder and start at 0 paise.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">02</span><b>Deposit funds</b><p>Add a positive amount and record the deposit.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">03</span><b>Transfer funds</b><p>Debit one account and credit another atomically.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">04</span><b>Check balance</b><p>Read the current account balance in paise.</p></div>
+        </div>
+        <div class="callout"><strong>Design rule</strong><span>All monetary values use integer `Long` paise. The implementation does not use floating-point money calculations.</span></div>
+        <span class="slide-no">03 / 12</span><span class="footer-note">Currency examples use ₹1 = 100 paise</span>
+      </section>
+
+      <section class="slide" aria-label="Solution architecture">
+        <p class="eyebrow">03 · Solution architecture</p>
+        <h2>Layering keeps HTTP, business rules and storage distinct</h2>
+        <p class="subtitle">Spring Boot exposes REST endpoints. Services coordinate transactional operations, while repositories perform the account updates and persist transaction records.</p>
+        <div class="architecture">
+          <div class="arch-box"><span class="label">Request layer</span><h3>REST controllers</h3><p>Accept JSON, validate required fields and return API responses.</p></div><div class="arch-arrow">→</div>
+          <div class="arch-box"><span class="label">Business layer</span><h3>Services</h3><p>Apply account rules and wrap deposit or transfer operations in transactions.</p></div><div class="arch-arrow">→</div>
+          <div class="arch-box"><span class="label">Persistence layer</span><h3>Repositories + SQLite</h3><p>Apply conditional balance updates and save account and transaction rows.</p></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h3>Technology choices</h3><p>Java 21 · Spring Boot 3.4 · Spring Web · Spring Data JPA / Hibernate · SQLite · Jakarta Validation · springdoc OpenAPI</p></div>
+          <div class="panel"><h3>Persistence model</h3><p><code>accounts</code> stores holder, balance and creation time. <code>wallet_transactions</code> stores amount, type, account IDs and creation time.</p></div>
+        </div>
+        <span class="slide-no">04 / 12</span><span class="footer-note">Source: project implementation</span>
+      </section>
+
+      <section class="slide dark" aria-label="Transfer safety">
+        <p class="eyebrow">04 · Financial correctness</p>
+        <h2>A conditional debit protects the source balance</h2>
+        <p class="subtitle">The database updates the source only when the balance covers the requested amount. The credit and transfer record run in the same Spring transaction.</p>
+        <div class="flow">
+          <div class="flow-step"><span class="num">CHECK</span><b>Validate request</b><p>Positive IDs and amount. Accounts must differ and exist.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">DEBIT</span><b>Guard at write time</b><p>Update only if <code>balance_paise ≥ amount</code>.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">CREDIT</span><b>Credit destination</b><p>Increment the receiving account by the same amount.</p></div><div class="connector">›</div>
+          <div class="flow-step"><span class="num">COMMIT</span><b>Save transfer row</b><p>Persist details before the transaction commits.</p></div>
+        </div>
+        <div class="split-bar"><div class="debit">− 4,000 paise</div><div class="credit">+ 4,000 paise</div></div>
+        <div class="callout"><strong>Rollback behavior</strong><span>If a later transfer operation fails, the service transaction rolls back the database changes. Insufficient funds return a conflict response and do not create a successful transfer record.</span></div>
+        <span class="slide-no">05 / 12</span><span class="footer-note">Source: TransferService and AccountRepository</span>
+      </section>
+
+      <section class="slide" aria-label="API surface">
+        <p class="eyebrow">05 · API surface</p>
+        <h2>Four endpoints cover the stated wallet scope</h2>
+        <p class="subtitle">The API uses JSON request and response bodies. Validation failures return 400, missing accounts return 404, and insufficient funds return 409.</p>
+        <table class="api-table">
+          <thead><tr><th>Operation</th><th>Endpoint</th><th>Input</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Create account</td><td><code>POST /api/accounts</code></td><td>accountHolder</td><td>New ID, holder, 0 balance · 201</td></tr>
+            <tr><td>Deposit</td><td><code>POST /api/accounts/{id}/deposit</code></td><td>amountPaise</td><td>Updated account balance</td></tr>
+            <tr><td>Transfer</td><td><code>POST /api/transfers</code></td><td>from, to, amountPaise</td><td>Transfer ID and details · 201</td></tr>
+            <tr><td>Read balance</td><td><code>GET /api/accounts/{id}/balance</code></td><td>Account ID</td><td>accountId, balancePaise</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="margin-top:18px"><strong>API documentation</strong><span>OpenAPI is served at <code>/v3/api-docs</code>. Swagger UI is configured at <code>/swagger-ui.html</code>.</span></div>
+        <span class="slide-no">06 / 12</span><span class="footer-note">Source: controller and DTO code</span>
+      </section>
+
+      <section class="slide" aria-label="Data and audit trail">
+        <p class="eyebrow">06 · Data and transaction history</p>
+        <h2>The balance is fast to read; transaction rows explain movements</h2>
+        <p class="subtitle">SQLite stores balances across restarts. The transaction table captures both transfer activity and deposits.</p>
+        <div class="cols wide-left">
+          <div class="panel"><h3>Account record</h3><table class="api-table"><tbody>
+            <tr><td><code>id</code></td><td>Account identifier</td></tr><tr><td><code>account_holder</code></td><td>Holder name</td></tr><tr><td><code>balance_paise</code></td><td>Current integer balance</td></tr><tr><td><code>created_at</code></td><td>Creation timestamp</td></tr>
+          </tbody></table></div>
+          <div class="panel"><h3>Transaction record</h3><table class="api-table"><tbody>
+            <tr><td><code>id</code></td><td>Transaction identifier</td></tr><tr><td><code>from / to</code></td><td>Account IDs</td></tr><tr><td><code>amount_paise</code></td><td>Integer amount</td></tr><tr><td><code>transaction_type</code></td><td>DEPOSIT or TRANSFER</td></tr><tr><td><code>created_at</code></td><td>Creation timestamp</td></tr>
+          </tbody></table></div>
+        </div>
+        <p class="subtitle" style="margin-top:18px;margin-bottom:0;font-size:14px">Deposits use a null source account and the receiving account as the destination. The current design records movements but does not provide a customer-facing transaction-history endpoint.</p>
+        <span class="slide-no">07 / 12</span><span class="footer-note">Source: JPA entities and services</span>
+      </section>
+
+      <section class="slide" aria-label="Test evidence">
+        <p class="eyebrow">07 · Verification</p>
+        <h2>Core transfer and rejection paths have test evidence</h2>
+        <p class="subtitle">The repository test report records 3 integration tests with 0 failures. The scenarios below map to the implementation’s current coverage.</p>
+        <div class="cols">
+          <div class="panel"><h3>Successful transfer</h3><p>Deposit 10,000 paise, then transfer 4,000.</p><div class="split-bar"><div class="debit">Source 6,000</div><div class="credit">Destination 4,000</div></div><p><strong>Total remains 10,000 paise.</strong></p></div>
+          <div class="panel"><h3>Insufficient balance</h3><p>Source holds 2,000 paise. A 3,000 paise transfer is rejected.</p><div class="matrix"><div class="matrix-item"><b>Source unchanged</b><p>2,000 paise remains.</p></div><div class="matrix-item"><b>No transfer row</b><p>Transaction count stays unchanged.</p></div></div></div>
+        </div>
+        <div class="callout" style="margin-top:18px"><strong>Additional current check</strong><span>Same-account transfers and zero deposits are rejected by the service logic. The test suite does not yet cover every required invalid input or a forced database rollback.</span></div>
+        <span class="slide-no">08 / 12</span><span class="footer-note">Source: TransferIntegrationTest and Surefire report</span>
+      </section>
+
+      <section class="slide" aria-label="Risks and operating limits">
+        <p class="eyebrow">08 · Risks and operating limits</p>
+        <h2>The MVP reduces overdraft risk; production controls remain open</h2>
+        <p class="subtitle">The current scope demonstrates service logic and database atomicity. It does not include the wider controls expected for a customer-facing financial product.</p>
+        <div class="matrix">
+          <div class="matrix-item"><span class="badge warn">Scale</span><b style="margin-top:9px">SQLite write capacity</b><p>SQLite is useful for a local MVP. Validate expected write volume before selecting production storage.</p></div>
+          <div class="matrix-item"><span class="badge gap">Security</span><b style="margin-top:9px">No authentication or authorization</b><p>API access is currently open. Define identity, permissions and service-to-service controls.</p></div>
+          <div class="matrix-item"><span class="badge warn">Reliability</span><b style="margin-top:9px">No idempotency key</b><p>A retried transfer request can execute again if the first response is lost.</p></div>
+          <div class="matrix-item"><span class="badge warn">Operations</span><b style="margin-top:9px">No schema migration workflow</b><p>Hibernate update is configured. Production needs reviewed migrations and rollback procedures.</p></div>
+          <div class="matrix-item"><span class="badge gap">Assurance</span><b style="margin-top:9px">Concurrency and restart tests are absent</b><p>Test simultaneous debits, persistence across restart, and failure after the debit.</p></div>
+          <div class="matrix-item"><span class="badge warn">Controls</span><b style="margin-top:9px">Monitoring and reconciliation are not included</b><p>Add operational metrics, alerts, ledger reconciliation and incident procedures.</p></div>
+        </div>
+        <span class="slide-no">09 / 12</span><span class="footer-note">Risks based on gaps in the current code and test scope</span>
+      </section>
+
+      <section class="slide" aria-label="Recommended next steps">
+        <p class="eyebrow">09 · Proposed next steps</p>
+        <h2>Close control gaps before handling real customer funds</h2>
+        <p class="subtitle">A staged plan keeps the next investment focused on safety, operational readiness and only then broader rollout.</p>
+        <div class="roadmap">
+          <article><div class="phase">Phase 1 · Define</div><h3>Confirm the operating boundary</h3><p>Set pilot users, transaction limits, ownership, support hours and success criteria. Decide whether SQLite remains a demo dependency or changes for pilot scale.</p></article>
+          <article><div class="phase">Phase 2 · Harden</div><h3>Add controls and evidence</h3><p>Implement access control and idempotency. Add concurrency, restart persistence and injected rollback tests. Introduce schema migrations and audit/reconciliation rules.</p></article>
+          <article><div class="phase">Phase 3 · Validate</div><h3>Run a controlled pilot</h3><p>Exercise operational alerts, incident response and recovery with capped balances. Review results and controls before expanding the user group.</p></article>
+        </div>
+        <div class="callout" style="margin-top:22px"><strong>Gate to launch</strong><span>Do not route live customer funds until security, ledger controls, recovery, and support ownership have named approvers and demonstrated evidence.</span></div>
+        <span class="slide-no">10 / 12</span><span class="footer-note">Recommendation for management discussion</span>
+      </section>
+
+      <section class="slide dark" aria-label="Management discussion">
+        <p class="eyebrow">10 · Management discussion</p>
+        <h2>Confirm the scope and controls for the next stage</h2>
+        <p class="subtitle">The code is ready for a local demonstration. The next decision is the boundary and ownership for any pilot.</p>
+        <p class="decision"><strong>Discussion:</strong> Which users and transaction limits should a controlled pilot support, and who owns security, reconciliation, support and operational approval?</p>
+        <div class="cols" style="margin-top:26px">
+          <div class="panel"><h3>Decisions to align</h3><ul class="list"><li>Pilot audience and permitted use cases</li><li>Maximum balance and transfer amounts</li><li>Production database and hosting approach</li></ul></div>
+          <div class="panel"><h3>Owners to name</h3><ul class="list"><li>Security and access control</li><li>Financial controls and reconciliation</li><li>Service operations and incident response</li></ul></div>
+        </div>
+        <span class="slide-no">11 / 12</span><span class="footer-note">PaisaFlow · management review</span>
+      </section>
+
+      <section class="slide" aria-label="Appendix and source notes">
+        <p class="eyebrow">Appendix · Source notes</p>
+        <h2>Presentation claims are grounded in the project materials</h2>
+        <p class="subtitle">This deck summarizes the supplied wallet-service requirements and the implementation present in the repository.</p>
+        <div class="cols wide-left">
+          <div class="panel"><h3>Reviewed materials</h3><ul class="list"><li>Project requirement file: <code>Prompt-req/paisa-flow-req.md</code></li><li>REST controllers, service classes and repositories</li><li>Account and transaction JPA entities</li><li>Integration tests and Surefire test report</li><li>README, Maven configuration and SQLite properties</li></ul></div>
+          <div class="panel"><h3>How to present</h3><p>Use ← and → or Page Up and Page Down to navigate. Press Home or End to jump to the first or last slide. Press P or use the browser print command to print the deck.</p><p>All diagrams are native SVG or HTML and the file has no external asset dependencies.</p></div>
+        </div>
+        <div class="callout" style="margin-top:20px"><strong>Interpretation</strong><span>“Implemented” describes code found in this repository. “Recommendation” describes proposed future work. Test claims reflect the checked-in test suite and report, not a claim of production certification.</span></div>
+        <span class="slide-no">12 / 12</span><span class="footer-note">PaisaFlow · 1 December 2026</span>
+      </section>
+    </div>
+  </main>
+  <nav class="controls" aria-label="Slide controls">
+    <button type="button" id="prev" aria-label="Previous slide" title="Previous slide (←)">‹</button>
+    <span id="counter" aria-live="polite">1 / 12</span>
+    <button type="button" id="next" aria-label="Next slide" title="Next slide (→)">›</button>
+    <button type="button" id="print" aria-label="Print presentation" title="Print / save as PDF">⎙</button>
+  </nav>
+  <div class="progress" id="progress" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1"></div>
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      const announce = document.getElementById('announce');
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        progress.setAttribute('aria-valuenow', String(current + 1));
+        announce.textContent = slides[current].getAttribute('aria-label') || `Slide ${current + 1}`;
+        document.getElementById('prev').disabled = current === 0;
+        document.getElementById('next').disabled = current === slides.length - 1;
+      }
+      document.getElementById('prev').addEventListener('click', () => show(current - 1));
+      document.getElementById('next').addEventListener('click', () => show(current + 1));
+      document.getElementById('print').addEventListener('click', () => window.print());
+      document.addEventListener('keydown', event => {
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        else if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        else if (event.key === 'Home') show(0);
+        else if (event.key === 'End') show(slides.length - 1);
+        else if (event.key.toLowerCase() === 'p') window.print();
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
